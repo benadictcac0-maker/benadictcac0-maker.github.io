@@ -14,8 +14,6 @@
   --bg:#0b0b10; --panel:#15151d; --panel2:#1b1b25; --line:#272733;
   --ink:#f5f5f7; --muted:#a6a6b3; --dim:#6f6f7d;
   --accent:#6A5CFF; --on:#ffffff;
-  --soft:color-mix(in srgb,var(--accent) 22%,transparent);
-  --deep:color-mix(in srgb,var(--accent) 62%,#000);
   --r:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -26,6 +24,9 @@ img{display:block;max-width:100%}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .acc{color:var(--accent)}
+:root,.card,.feat{--soft:color-mix(in srgb,var(--accent) 22%,transparent);--deep:color-mix(in srgb,var(--accent) 62%,#000)}
+.card{border-left:3px solid var(--accent)}
+.feat{border-top:3px solid var(--accent)}
 
 /* background glow */
 .glow{position:fixed;inset:0;pointer-events:none;z-index:0;
@@ -85,7 +86,7 @@ button{cursor:pointer;border:0;background:none}
 .card.hl{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
 .thumb{aspect-ratio:4/5;border-radius:14px;overflow:hidden;position:relative;display:block}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.ph{background:linear-gradient(160deg,var(--accent),var(--deep));color:var(--on)!important;width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:28px;letter-spacing:-.02em;text-shadow:0 2px 12px #0003}
+.ph{background:var(--accent);color:var(--on)!important;width:100%;height:100%;display:grid;place-items:center;font-weight:900;font-size:28px;letter-spacing:-.02em;text-shadow:0 2px 12px #0003}
 .feat .ph{font-size:56px}
 .no{position:absolute;top:8px;left:8px;z-index:3;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:#0b0b10c7;color:#fff;line-height:1.4}
 .feat .no{top:14px;left:14px;font-size:13px;padding:5px 11px}
@@ -123,7 +124,7 @@ body.admin .addcard{display:flex}
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
 .sw{width:40px;height:40px;border-radius:50%;border:3px solid transparent;box-shadow:0 0 0 1px var(--line);transition:transform .15s}
 .sw:hover{transform:scale(1.08)}
-.sw.on{border-color:#fff}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
 .fab svg{width:28px;height:28px}
 body.admin .fab{display:grid}
 .editprof{display:none;position:absolute;top:24px;right:0}
@@ -226,6 +227,7 @@ footer svg{width:14px;height:14px}
   <label class="field"><span>Short description</span><textarea id="tDesc" maxlength="200" placeholder="One line about what they get"></textarea></label>
   <label class="field"><span>Link *</span><input id="tUrl" type="url" inputmode="url" placeholder="https://…"></label>
   <label class="field"><span>Button text</span><input id="tBtn" maxlength="24" placeholder="Open link"></label>
+  <div class="field"><span>Card colour</span><div class="swatches" id="tColors"></div></div>
   <div class="err" id="tErr"></div>
   <div class="row"><button class="btn" data-close>Cancel</button><button class="btn grad" id="tSave">Save topic</button></div>
 </div></div>
@@ -236,7 +238,7 @@ footer svg{width:14px;height:14px}
   <div class="field"><span>Profile photo</span>
     <label class="drop round"><div class="pv" id="pPv">＋</div><div><b>Tap to change</b><small>Square photo works best</small></div><input type="file" id="pImg" accept="image/*" hidden></label>
   </div>
-  <div class="field"><span>Button colour</span><div class="swatches" id="pColors"></div></div>
+  <div class="field"><span>Main colour (＋ button, profile ring)</span><div class="swatches" id="pColors"></div></div>
   <label class="field"><span>Name</span><input id="pName" maxlength="40"></label>
   <label class="field"><span>Instagram username</span><input id="pHandle" maxlength="40" placeholder="without @"></label>
   <label class="field"><span>Bio</span><textarea id="pBio" maxlength="220"></textarea></label>
@@ -256,6 +258,9 @@ var CFG = { owner:'benadictcac0-maker', repo:'benadictcac0-maker.github.io', bra
 var API = 'https://api.github.com/repos/' + CFG.owner + '/' + CFG.repo + '/contents/';
 var KEY = 'bl_token';
 var COLORS = [['#6A5CFF','#fff','Purple'],['#2F7BFF','#fff','Blue'],['#00B26B','#fff','Green'],['#FF5A1F','#fff','Orange'],['#FF3D7F','#fff','Pink'],['#E5484D','#fff','Red'],['#FFB300','#0b0b10','Yellow'],['#FFFFFF','#0b0b10','White']];
+var AUTO = ['#2F7BFF','#E5484D','#FF5A1F','#00B26B','#6A5CFF','#FF3D7F','#FFB300'];
+function colorOf(t){ var c = t.color || AUTO[((t.no||1) - 1) % AUTO.length]; return COLORS.filter(function(x){ return x[0] === c; })[0] || COLORS[0]; }
+function cvars(t){ var m = colorOf(t); return ' style="--accent:'+m[0]+';--on:'+m[1]+'"'; }
 function applyColor(){ var c = (data.profile && data.profile.color) || COLORS[0][0], m = COLORS.filter(function(x){ return x[0] === c; })[0] || COLORS[0]; var r = document.documentElement.style; r.setProperty('--accent', m[0]); r.setProperty('--on', m[1]); }
 
 var data = {profile:{},topics:[]}, sha = null, admin = false, imgCache = {}, editing = null, pending = null;
@@ -324,14 +329,14 @@ function render(){
 
   var feat = (!q && !admin && list.length > 1) ? list[0] : null;
   $('featWrap').innerHTML = feat ?
-    '<div class="label">Latest</div><article class="feat" id="t'+feat.no+'"><a class="media" href="'+esc(safeUrl(feat.url))+'" target="_blank" rel="noopener">'+thumb(feat)+'</a>'+
+    '<div class="label">Latest</div><article class="feat" id="t'+feat.no+'"'+cvars(feat)+'><a class="media" href="'+esc(safeUrl(feat.url))+'" target="_blank" rel="noopener">'+thumb(feat)+'</a>'+
     '<div class="over">'+(isNew(feat)?'<span class="new">NEW</span>':'')+'<h2>'+esc(feat.title)+'</h2>'+(feat.desc?'<p>'+esc(feat.desc)+'</p>':'')+actions(feat)+'</div></article>' : '';
 
   var rest = feat ? list.slice(1) : list;
   $('allLabel').style.display = rest.length ? '' : 'none';
   $('allLabel').textContent = q ? 'Results' : (feat ? 'More topics' : 'All topics');
   $('list').innerHTML = rest.length ? rest.map(function(t){
-    return '<article class="card" id="t'+t.no+'">'+tools(t)+'<a class="thumb" href="'+esc(safeUrl(t.url))+'" target="_blank" rel="noopener">'+thumb(t)+'</a>'+
+    return '<article class="card" id="t'+t.no+'"'+cvars(t)+'>'+tools(t)+'<a class="thumb" href="'+esc(safeUrl(t.url))+'" target="_blank" rel="noopener">'+thumb(t)+'</a>'+
       '<div class="txt">'+(isNew(t)?'<span class="new">NEW</span> ':'')+'<h3 style="display:inline">'+esc(t.title)+'</h3>'+(t.desc?'<p>'+esc(t.desc)+'</p>':'')+actions(t)+'</div></article>';
   }).join('') : (feat ? '' : '<div class="empty">'+(q ? 'No topic found. Try another word or #number.' : (admin ? 'No topics yet. Tap ＋ to add your first one.' : 'Topics coming soon.'))+'</div>');
 }
@@ -432,10 +437,14 @@ function openTopic(t){
   $('tHead').textContent = t ? 'Edit topic #' + t.no : 'New topic';
   $('tTitle').value = t ? t.title : ''; $('tDesc').value = t ? (t.desc||'') : '';
   $('tUrl').value = t ? t.url : ''; $('tBtn').value = t ? (t.button||'') : '';
+  tColor = t ? colorOf(t)[0] : AUTO[((data.topics||[]).reduce(function(m,x){ return Math.max(m, x.no||0); }, 0)) % AUTO.length]; drawT();
   $('tPv').innerHTML = t && t.image ? '<img src="'+esc(src(t.image))+'" alt="">' : '＋';
   $('tErr').textContent = ''; $('tImg').value = '';
   openModal('mTopic'); setTimeout(function(){ if (!t) $('tTitle').focus(); }, 80);
 }
+var tColor = null;
+function drawT(){ $('tColors').innerHTML = COLORS.map(function(c){ return '<button type="button" class="sw'+(c[0]===tColor?' on':'')+'" data-c="'+c[0]+'" title="'+c[2]+'" style="background:'+c[0]+'"></button>'; }).join(''); }
+$('tColors').addEventListener('click', function(e){ var b = e.target.closest('[data-c]'); if (!b) return; tColor = b.dataset.c; drawT(); });
 $('tImg').onchange = function(){
   var f = this.files[0]; if (!f) return;
   shrink(f, 1080).then(function(d){ pending = d; $('tPv').innerHTML = '<img src="'+d+'" alt="">'; }).catch(function(e){ $('tErr').textContent = e.message; });
@@ -450,7 +459,7 @@ $('tSave').onclick = function(){
   var step = pending ? uploadImg(pending, 'topic-' + t.no) : Promise.resolve(null);
   step.then(function(path){
     if (path) t.image = path;
-    t.title = title; t.desc = $('tDesc').value.trim(); t.url = url; t.button = $('tBtn').value.trim();
+    t.title = title; t.desc = $('tDesc').value.trim(); t.url = url; t.button = $('tBtn').value.trim(); t.color = tColor;
     if (!editing) data.topics.unshift(t);
     return saveData((editing ? 'Edit' : 'Add') + ' topic #' + t.no + ': ' + title);
   }).then(function(){ closeModals(); render(); toast(editing ? 'Saved ✓ Live in about a minute' : 'Topic #' + t.no + ' added ✓ Live in about a minute'); })
