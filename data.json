@@ -1,0 +1,22 @@
+{
+  "profile": {
+    "name": "Benadict",
+    "handle": "benad__ict",
+    "bio": "Free tools, prompts and automations from my reels. Find the topic, open the link.",
+    "avatar": "",
+    "instagram": "https://www.instagram.com/benad__ict/",
+    "youtube": ""
+  },
+  "topics": [
+    {
+      "id": "t1",
+      "no": 1,
+      "title": "Make your own Instagram Wrapped",
+      "desc": "Copy the prompt and make your own year-in-review.",
+      "url": "https://benadictcac0-maker.github.io/insta-wrapped/",
+      "image": "",
+      "button": "Get the prompt",
+      "created": "2026-12-06"
+    }
+  ]
+}
