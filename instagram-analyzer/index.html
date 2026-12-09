@@ -109,7 +109,7 @@ pre{margin:0;padding:16px;max-height:420px;overflow:auto;font:13.5px/1.6 ui-mono
         <p>Choose your Instagram account, then <b>Export to device</b>.</p>
         <ul>
           <li><b>Customize information:</b> tap <b>Clear all</b>, then tick only <b>Likes</b>, <b>Story interactions</b>, <b>Comments</b>, <b>Followers and following</b> and <b>Personal information</b>. Leave Messages unticked so the file stays small.</li>
-          <li><b>Date range:</b> Last year (or All time)</li>
+          <li><b>Date range:</b> All time (best: then the unfollow list misses nobody). Last year also works.</li>
           <li><b>Format:</b> JSON · <b>Media quality:</b> Low</li>
           <li>Tap <b>Start export</b>. When Instagram emails you, go back to the same page and tap <b>Download</b>. You get a ZIP file.</li>
         </ul>
@@ -135,6 +135,8 @@ Please do exactly this, without changing the code and without inventing any numb
    Instagram_Analyzer.csv — and also Instagram_Analyzer.html and Instagram_Analyzer_BLURRED.html.
 4. If I attached TWO Instagram ZIPs: use the NEWER one as the main input and add  --old &quot;&lt;path to the OLDER ZIP&gt;&quot;
    (compare the dates in the file names). That adds the list of people who followed me and then unfollowed.
+   If I attached only ONE ZIP, remind me at the end: keep this ZIP, and in 1–2 weeks attach it together with a new
+   export to see who unfollowed me.
 5. If the script says &quot;JSON files not found&quot;, tell me to export again with Format = JSON.
 6. Do not summarise or guess who &quot;visits my profile&quot; — the export does not contain that.
 
@@ -317,7 +319,8 @@ elif OLD and os.path.exists(OLD):
                     sl = (r.get(&quot;string_list_data&quot;) or [{}])[0]
                     if sl.get(&quot;value&quot;):
                         snap_old[sl[&quot;value&quot;]] = sl.get(&quot;timestamp&quot;, 0)
-        OLD_LABEL = &quot;older export&quot;
+        last = max(snap_old.values() or [0])
+        OLD_LABEL = (&quot;പഴയ export (&quot; + dt.datetime.fromtimestamp(last).strftime(&quot;%d %b %y&quot;) + &quot; വരെ)&quot;) if last else &quot;പഴയ export&quot;
 HAS_OLD = bool(snap_old)
 new_start = min(followers.values() or [0])
 # only people whose follow date is inside the new export&#x27;s range can be judged (date-range exports)
@@ -520,14 +523,16 @@ def build(BLUR):
 
     def unf_block():
         if not HAS_OLD:
-            return (&quot;&lt;div class=unfbox&gt;&lt;h3&gt;🚪 എന്നെ follow ചെയ്തിട്ട് unfollow ചെയ്തവർ&lt;/h3&gt;&lt;p&gt;ഇതിന് &lt;b&gt;രണ്ട് export&lt;/b&gt; വേണം. &quot;
-                    &quot;Instagram “ആര് unfollow ചെയ്തു” എന്ന് file-ൽ തരില്ല — പഴയ followers list-ഉം പുതിയതും താരതമ്യം ചെയ്താണ് കണ്ടെത്തുന്നത്. &quot;
-                    f&quot;ഇന്നത്തെ followers list ({len(followers)} പേർ) save ചെയ്തിട്ടുണ്ട്; ഒരാഴ്ച കഴിഞ്ഞ് വീണ്ടും export എടുത്ത് run ചെയ്താൽ ഇവിടെ പേരുകൾ വരും.&lt;/p&gt;&lt;/div&gt;&quot;)
+            return (&quot;&lt;div class=unfbox&gt;&lt;h3&gt;🚪 എന്നെ follow ചെയ്തിട്ട് unfollow ചെയ്തവർ&lt;/h3&gt;&lt;p&gt;ഈ list-ന് &lt;b&gt;രണ്ട് export&lt;/b&gt; വേണം. &quot;
+                    &quot;Instagram “ആര് unfollow ചെയ്തു” എന്ന് ഒരു file-ലും നേരിട്ട് തരില്ല — പഴയ followers list-ഉം പുതിയതും താരതമ്യം ചെയ്താണ് കണ്ടെത്തുന്നത്. &quot;
+                    f&quot;&lt;b&gt;ഈ ZIP കളയാതെ സൂക്ഷിക്കുക&lt;/b&gt; (ഇന്നത്തെ {len(followers)} followers ഇതിലുണ്ട്). 1–2 ആഴ്ച കഴിഞ്ഞ് പുതിയ export എടുത്ത് &quot;
+                    &quot;&lt;b&gt;രണ്ട് ZIP-ഉം ഒരുമിച്ച്&lt;/b&gt; അതേ prompt-ൻ്റെ കൂടെ കൊടുക്കുക — unfollow ചെയ്തവരുടെ പേരുകൾ ഇവിടെ വരും. &quot;
+                    &quot;രണ്ട് export-ഉം &lt;b&gt;Date range: All time&lt;/b&gt; ആയാൽ ഏറ്റവും കൃത്യം.&lt;/p&gt;&lt;/div&gt;&quot;)
         items = sorted(unfollowed_me.items(), key=lambda x: -x[1])
         rows = &quot;&quot;.join(f&quot;&lt;tr&gt;&lt;td class=rk&gt;{i}&lt;/td&gt;&lt;td class=us&gt;&lt;b&gt;@{e(u)}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;{d(t)}&lt;/td&gt;&quot;
                        f&quot;&lt;td&gt;{&#x27;✅&#x27; if u in following else &#x27;—&#x27;}&lt;/td&gt;&lt;td&gt;{given.get(u, 0) or &#x27;·&#x27;}&lt;/td&gt;&lt;/tr&gt;&quot; for i, (u, t) in enumerate(items, 1))
         return (f&quot;&lt;div class=unfbox&gt;&lt;h3&gt;🚪 എന്നെ follow ചെയ്തിട്ട് unfollow ചെയ്തവർ ({len(items)})&lt;/h3&gt;&quot;
-                f&quot;&lt;p&gt;{OLD_LABEL} followers list-ൽ ഉണ്ടായിരുന്നു, ഇപ്പോൾ ഇല്ല (unfollow ചെയ്തു / account delete / block).&lt;/p&gt;&quot;
+                f&quot;&lt;p&gt;{OLD_LABEL} followers list-ൽ ഉണ്ടായിരുന്നു, ഇപ്പോൾ ഇല്ല — unfollow ചെയ്തു (അല്ലെങ്കിൽ account delete / deactivate ചെയ്തു, block ചെയ്തു). Date = അവർ ആദ്യം follow ചെയ്ത ദിവസം.&lt;/p&gt;&quot;
                 + (f&quot;&lt;table class=ut&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Username&lt;/th&gt;&lt;th&gt;Follow ചെയ്ത ദിവസം&lt;/th&gt;&lt;th&gt;ഞാൻ ഇപ്പോഴും follow?&lt;/th&gt;&lt;th&gt;ഞാൻ കൊടുത്ത likes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{rows}&lt;/tbody&gt;&lt;/table&gt;&quot;
                    if items else &quot;&lt;p&gt;&lt;b&gt;ആരും unfollow ചെയ്തിട്ടില്ല 🎉&lt;/b&gt;&lt;/p&gt;&quot;) + &quot;&lt;/div&gt;&quot;)
 
@@ -688,7 +693,8 @@ if any(m.endswith(&quot;.html&quot;) for m in made):
       </div></li>
       <li class="step s5"><div class="num">5</div><div>
         <h3>Want to see who unfollowed you?</h3>
-        <p>Instagram never lists that directly. Keep today's ZIP, export again in 1–2 weeks with the same date range (only <b>Followers and following</b> is enough), then attach <b>both ZIPs</b> with the same prompt. Anyone in the old list but not in the new one shows up on the last page.</p>
+        <p>Instagram never lists that directly, so it is found by comparing two exports. <b>Keep your first ZIP.</b> In 1–2 weeks, export again (Date range <b>All time</b>; ticking only <b>Followers and following</b> is enough), then attach <b>both ZIPs</b> with the same prompt.</p>
+        <p>The last page of your PDF then lists, with their exact usernames: everyone who followed you and has since unfollowed, the date they first followed you, whether you still follow them, and how many likes you gave them. New followers since the first export are listed too.</p>
       </div></li>
     </ol>
     <div class="warnbox"><b>Good to know:</b> the export only has what <b>you</b> did (who you liked, whose stories you watched, who you follow). No app or file can show who visited your profile or rewatched your story. Your ZIP holds private data, so only attach it to a tool you trust.</div>
