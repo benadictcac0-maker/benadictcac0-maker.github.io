@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram Analyzer — free prompt</title>
+<meta name="description" content="Turn your Instagram data export into a colourful report: who you like most, followers vs following, who unfollowed you.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:dark;--bg:#120c16;--card:#1d1522;--line:#3a2c40;--ink:#fff;--soft:#cfc3d6;--y:#feda75;--o:#fa7e1e;--p:#d62976;--v:#962fbf;--b:#4f5bd5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(40vmax 40vmax at 10% 0%,rgba(214,41,118,.35),transparent 70%),radial-gradient(45vmax 45vmax at 100% 30%,rgba(79,91,213,.28),transparent 70%),radial-gradient(40vmax 40vmax at 30% 100%,rgba(250,126,30,.22),transparent 70%);z-index:-1}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font:clamp(38px,6.4vw,64px)/1.02 "Archivo Black",Impact,sans-serif;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h1 span{background:linear-gradient(90deg,var(--y),var(--o) 30%,var(--p) 60%,var(--v));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--soft);max-width:34ch;margin:0 0 24px}
+.by{display:inline-flex;align-items:center;gap:10px;font-weight:600;margin-bottom:22px}
+.av{width:36px;height:36px;border-radius:50%;padding:2px;background:linear-gradient(45deg,var(--y),var(--o),var(--p),var(--v))}
+.av i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--bg);font:15px "Archivo Black",sans-serif;font-style:normal}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border:0;border-radius:999px;font:800 17px Inter,sans-serif;color:#1a0d14;background:linear-gradient(90deg,var(--y),var(--o) 45%,var(--p));cursor:pointer;text-decoration:none}
+.btn:focus-visible,.ghost:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn.done{background:#fff}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+.stack{position:relative;height:clamp(330px,42vw,460px)}
+.st{position:absolute;top:50%;left:50%;width:clamp(170px,19vw,230px);aspect-ratio:9/16;border-radius:22px;padding:16px 14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45);background:#17111b;border:1px solid var(--line)}
+.st:nth-child(1){transform:translate(-118%,-46%) rotate(-9deg)}
+.st:nth-child(2){transform:translate(18%,-46%) rotate(8deg)}
+.st:nth-child(3){transform:translate(-50%,-52%);z-index:2}
+.st::before{content:"";position:absolute;inset:0;background:radial-gradient(120px 120px at 85% 90%,var(--g1),transparent 70%),radial-gradient(110px 110px at 0% 10%,var(--g2),transparent 70%);opacity:.75}
+.st>*{position:relative}
+.bars{display:flex;gap:3px;margin-bottom:12px}.bars b{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}.bars b.on{background:#fff}
+.k{font-size:12px;font-weight:700;color:var(--y);margin-top:auto}
+.n{font:clamp(34px,4.2vw,48px)/1 "Archivo Black",sans-serif;letter-spacing:-.02em;margin:4px 0}
+.t{font-size:12px;color:var(--soft);margin-bottom:auto}
+.st small{font-size:10px;color:var(--soft);text-align:center;margin-top:10px}
+h2{font:clamp(26px,3.6vw,36px)/1.08 "Archivo Black",sans-serif;letter-spacing:-.01em;margin:0 0 20px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.num{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:22px "Archivo Black",sans-serif;color:#1a0d14}
+.s1 .num{background:var(--y)}.s2 .num{background:var(--o)}.s3 .num{background:var(--p);color:#fff}.s4 .num{background:var(--v);color:#fff}
+.step h3{margin:4px 0 8px;font-size:19px;font-weight:800;line-height:1.25}
+.step p,.step ul{margin:0 0 8px;color:var(--soft)}
+.step ul{padding-left:18px}.step li{margin-bottom:4px}
+.path{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.path span{background:#2a1f30;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:600;color:#fff}
+.path em{font-style:normal;color:var(--soft);align-self:center}
+a{color:#fff}
+.prompt{margin-top:10px;border-radius:16px;border:1px solid var(--line);background:#0d0910;overflow:hidden}
+.ptop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ptop b{font-size:14px}
+.ghost{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #fff;background:transparent;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer}
+.ghost.done{background:#fff;color:#1a0d14}
+pre{margin:0;padding:16px;max-height:420px;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#eee6f2}
+.foot{text-align:center;color:var(--soft);font-size:14px}
+.foot b{color:#fff}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.stack{order:2;height:clamp(300px,92vw,400px)}.cta{order:3}.st{width:clamp(140px,40vw,200px)}.st:nth-child(1){transform:translate(-102%,-46%) rotate(-8deg)}.st:nth-child(2){transform:translate(2%,-46%) rotate(8deg)}}
+@media(max-width:600px){.step{grid-template-columns:minmax(0,1fr);padding:18px}.num{width:44px;height:44px;font-size:19px}}
+@media(prefers-reduced-motion:no-preference){.st:nth-child(3){animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}@keyframes pop{from{transform:translate(-50%,-40%) scale(.85);opacity:0}}}
+
+.shots{display:grid;gap:18px}
+.shot{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{background:var(--card);color:var(--soft);font-size:14px;padding:10px 14px}
+.heroimg{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45);transform:rotate(2deg);background:#fff}
+.heroimg img{display:block;width:100%;height:auto}
+.pill{display:inline-block;background:#2a1f30;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;margin:0 6px 6px 0}
+.s5 .num{background:var(--b);color:#fff}
+.warnbox{margin-top:22px;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:#1a1320;color:var(--soft);font-size:15px}
+.warnbox b{color:#fff}
+@media(max-width:760px){.heroimg{transform:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap hero">
+    <div class="intro">
+      <div class="by"><span class="av"><i>B</i></span>@benad__ict</div>
+      <h1>Your <span>Instagram Analyzer</span></h1>
+      <p class="lead">One colourful report from your own Instagram data: who you like the most, every follower and following, mutual or not, and who followed you and then unfollowed.</p>
+      <div><span class="pill">❤️ Likes you gave, per person</span><span class="pill">🤝 Mutual / not following back</span><span class="pill">🚪 Who unfollowed you</span><span class="pill">🔒 Blurred copy to share</span></div>
+    </div>
+    <div class="heroimg"><img src="img/summary.png" alt="Example: first page of the Instagram Analyzer report, names blurred" width="1400" height="1287"></div>
+    <div class="cta">
+      <button class="btn" id="copyTop" type="button">Copy the prompt</button>
+      <p class="note">The example is my report with names hidden. Yours is made from your own data.</p>
+    </div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>What you get</h2>
+    <div class="shots">
+      <figure class="shot"><img src="img/table.png" alt="Example table: one row per follower with likes, comments and follow status" width="1400" height="784" loading="lazy"><figcaption>Every follower and everyone you follow, one row each: story / post / comment likes, comments, % of all your likes, mutual or not.</figcaption></figure>
+      <figure class="shot"><img src="img/unfollow.png" alt="Example: list of people who followed and then unfollowed" width="1484" height="728" loading="lazy"><figcaption>Who followed you and then unfollowed — needs two exports, a week or two apart (step 5).</figcaption></figure>
+    </div>
+
+    <h2 style="margin-top:44px">5 steps</h2>
+    <ol class="steps">
+      <li class="step s1"><div class="num">1</div><div>
+        <h3>Download your Instagram data</h3>
+        <div class="path"><span>Profile</span><em>›</em><span>☰ menu</span><em>›</em><span>Accounts Center</span><em>›</em><span>Your information and permissions</span><em>›</em><span>Export your information</span><em>›</em><span>Create export</span></div>
+        <p>Choose your Instagram account, then <b>Export to device</b>.</p>
+        <ul>
+          <li><b>Customize information:</b> tap <b>Clear all</b>, then tick only <b>Likes</b>, <b>Story interactions</b>, <b>Comments</b>, <b>Followers and following</b> and <b>Personal information</b>. Leave Messages unticked so the file stays small.</li>
+          <li><b>Date range:</b> Last year (or All time)</li>
+          <li><b>Format:</b> JSON · <b>Media quality:</b> Low</li>
+          <li>Tap <b>Start export</b>. When Instagram emails you, go back to the same page and tap <b>Download</b>. You get a ZIP file.</li>
+        </ul>
+      </div></li>
+      <li class="step s2"><div class="num">2</div><div>
+        <h3>Open Claude and attach the ZIP</h3>
+        <p>Go to <a href="https://claude.ai">claude.ai</a> or the Claude app, start a new chat and attach the ZIP file.</p>
+      </div></li>
+      <li class="step s3"><div class="num">3</div><div>
+        <h3>Paste this prompt and send</h3>
+        <p>It is long because the full analyzer code is inside it, so everyone gets exactly the same report.</p>
+        <div class="prompt">
+          <div class="ptop"><b>The prompt</b><button class="ghost" id="copyBox" type="button">Copy</button></div>
+<pre id="prompt">I have attached my Instagram &quot;Download your information&quot; export ZIP (JSON format).
+Please do exactly this, without changing the code and without inventing any numbers:
+
+1. Save the Python code below to a file named instagram_analyzer.py — exactly as written.
+2. Run:  python3 instagram_analyzer.py &quot;&lt;path to my attached ZIP&gt;&quot; Instagram_Analyzer
+   (Only the Python standard library is needed. If Chrome/Chromium is not available it tries
+   playwright or weasyprint; if none exist it still writes the .html files — that is fine.)
+3. Show me the summary lines the script prints, then give me these files to download from the
+   Instagram_Analyzer folder: Instagram_Analyzer.pdf, Instagram_Analyzer_BLURRED.pdf,
+   Instagram_Analyzer.csv — and also Instagram_Analyzer.html and Instagram_Analyzer_BLURRED.html.
+4. If I attached TWO Instagram ZIPs: use the NEWER one as the main input and add  --old &quot;&lt;path to the OLDER ZIP&gt;&quot;
+   (compare the dates in the file names). That adds the list of people who followed me and then unfollowed.
+5. If the script says &quot;JSON files not found&quot;, tell me to export again with Format = JSON.
+6. Do not summarise or guess who &quot;visits my profile&quot; — the export does not contain that.
+
+```python
+#!/usr/bin/env python3
+&quot;&quot;&quot;INSTAGRAM ANALYZER — yearly report from an Instagram &quot;Download your information&quot; JSON export.
+
+usage:  python3 instagram_analyzer.py &lt;export.zip | extracted folder&gt; [out_folder] [--extra FOLDER] [--skip acc1,acc2] [--old OLD]
+        --old = an OLDER export (zip/folder) or a followers_snapshot_*.csv → lists who UNFOLLOWED you
+                (if left out, the newest older followers_snapshot_*.csv in out_folder is used automatically)
+        --skip = your own other accounts, left out of the lists
+
+Makes, in out_folder (default: ./Instagram_Analyzer):
+  Instagram_Analyzer.pdf          real usernames (private)
+  Instagram_Analyzer_BLURRED.pdf  usernames like a••••••z (for sharing)
+  Instagram_Analyzer.csv          every account, every number
+  *.html                          same report; open in Chrome → Print → Save as PDF if no PDF was made
+
+--extra FOLDER (optional, &quot;they → me&quot; data you collected yourself from the app):
+  who_likes_my_posts.csv   username,posts_liked[,...]     how many of your posts each person liked
+  *_reel_likers.txt        reelcode|user1,user2,...       likers of your second account&#x27;s reels
+  story_viewers_*.csv      position,username,liked(0/1)   one file per story viewers list
+Only the standard library is needed. All counts come from the files — nothing is guessed.
+&quot;&quot;&quot;
+import collections, csv, datetime as dt, glob, html, json, os, re, shutil, subprocess, sys, tempfile, zipfile
+
+# ------------------------------------------------------------------ input
+def opt(name):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv and sys.argv.index(name) + 1 &lt; len(sys.argv) else &quot;&quot;
+
+
+EXTRA, SKIP, OLD = opt(&quot;--extra&quot;), opt(&quot;--skip&quot;), opt(&quot;--old&quot;)
+args = [a for a in sys.argv[1:] if not a.startswith(&quot;--&quot;) and a not in (EXTRA, SKIP, OLD)]
+if not args:
+    sys.exit(__doc__)
+SRC = args[0]
+OUT = os.path.abspath(args[1] if len(args) &gt; 1 else &quot;Instagram_Analyzer&quot;)
+os.makedirs(OUT, exist_ok=True)
+
+def find_root(src):
+    if zipfile.is_zipfile(src):
+        tmp = tempfile.mkdtemp(prefix=&quot;iga_&quot;)
+        with zipfile.ZipFile(src) as z:
+            for n in z.namelist():
+                if n.endswith(&quot;.json&quot;) and &quot;/messages/&quot; not in n and &quot;..&quot; not in n:
+                    z.extract(n, tmp)
+        src = tmp
+    for dp, dn, fn in os.walk(src):
+        if &quot;your_instagram_activity&quot; in dn or &quot;connections&quot; in dn:
+            return dp
+    return None
+
+
+ROOT = find_root(SRC)
+if not ROOT:
+    sys.exit(&quot;JSON files not found. Export again with Format = JSON (not HTML).&quot;)
+A, C = &quot;your_instagram_activity/&quot;, &quot;connections/followers_and_following/&quot;
+e = html.escape
+
+
+def fix(s):
+    try:
+        return s.encode(&quot;latin-1&quot;).decode(&quot;utf-8&quot;)
+    except Exception:
+        return s
+
+
+def load(p):
+    p = os.path.join(ROOT, p)
+    if not os.path.exists(p):
+        return []
+    try:
+        d = json.load(open(p, encoding=&quot;utf-8&quot;))
+    except Exception:
+        return []
+    if isinstance(d, dict):
+        d = next((v for v in d.values() if isinstance(v, list)), [])
+    return [r for r in d if isinstance(r, dict)]
+
+
+def owner(r):
+    &quot;&quot;&quot;username + display name of the account a record is about&quot;&quot;&quot;
+    for lv in r.get(&quot;label_values&quot;, []):
+        if lv.get(&quot;title&quot;) == &quot;Owner&quot;:
+            for it in lv.get(&quot;dict&quot;, []):
+                kv = {x.get(&quot;label&quot;): x.get(&quot;value&quot;, &quot;&quot;) for x in it.get(&quot;dict&quot;, [])}
+                if kv.get(&quot;Username&quot;):
+                    return kv[&quot;Username&quot;], fix(kv.get(&quot;Name&quot;, &quot;&quot;))
+        if lv.get(&quot;label&quot;) == &quot;Username&quot; and lv.get(&quot;value&quot;):
+            return lv[&quot;value&quot;], &quot;&quot;
+    for lv in r.get(&quot;label_values&quot;, []):
+        m = re.match(r&quot;https://www\.instagram\.com/stories/([^/]+)/&quot;, lv.get(&quot;value&quot;, &quot;&quot;) or &quot;&quot;)
+        if m:
+            return m.group(1), &quot;&quot;
+    t = r.get(&quot;title&quot;)  # older export format
+    if t and not r.get(&quot;label_values&quot;):
+        return t, &quot;&quot;
+    return None, &quot;&quot;
+
+
+def ts(r):
+    return r.get(&quot;timestamp&quot;) or (r.get(&quot;string_list_data&quot;) or [{}])[0].get(&quot;timestamp&quot;) \
+        or r.get(&quot;string_map_data&quot;, {}).get(&quot;Time&quot;, {}).get(&quot;timestamp&quot;) or 0
+
+
+ME = &quot;me&quot;
+for p in load(&quot;personal_information/personal_information/personal_information.json&quot;):
+    ME = p.get(&quot;string_map_data&quot;, {}).get(&quot;Username&quot;, {}).get(&quot;value&quot;, ME)
+OWN = {ME} | {u.strip().lstrip(&quot;@&quot;) for u in SKIP.split(&quot;,&quot;) if u.strip()}
+
+# ------------------------------------------------------------------ me -&gt; them
+cnt = collections.defaultdict(collections.Counter)
+names, span = {}, collections.defaultdict(list)
+
+
+def add(k, u, n=&quot;&quot;, t=0):
+    if not u or u in OWN:
+        return
+    cnt[k][u] += 1
+    if n and u not in names:
+        names[u] = n
+    if t:
+        span[k].append(t)
+
+
+for k, p in [(&quot;story&quot;, &quot;story_interactions/story_likes.json&quot;), (&quot;post&quot;, &quot;likes/liked_posts.json&quot;),
+             (&quot;viewed&quot;, &quot;story_interactions/stories_viewed.json&quot;), (&quot;poll&quot;, &quot;story_interactions/polls.json&quot;),
+             (&quot;poll&quot;, &quot;story_interactions/emoji_sliders.json&quot;), (&quot;poll&quot;, &quot;story_interactions/questions.json&quot;),
+             (&quot;poll&quot;, &quot;story_interactions/quizzes.json&quot;), (&quot;poll&quot;, &quot;story_interactions/emoji_story_reactions.json&quot;)]:
+    for r in load(A + p):
+        u, n = owner(r)
+        add(k, u, n, ts(r))
+for r in load(A + &quot;likes/liked_comments.json&quot;):
+    add(&quot;clike&quot;, r.get(&quot;title&quot;), &quot;&quot;, ts(r))
+cd = os.path.join(ROOT, A + &quot;comments&quot;)
+for f in sorted(os.listdir(cd)) if os.path.isdir(cd) else []:
+    for r in load(A + &quot;comments/&quot; + f):
+        add(&quot;comment&quot;, r.get(&quot;string_map_data&quot;, {}).get(&quot;Media Owner&quot;, {}).get(&quot;value&quot;), &quot;&quot;, ts(r))
+
+
+def userset(path):
+    out = {}
+    for r in load(path):
+        sl = (r.get(&quot;string_list_data&quot;) or [{}])[0]
+        u = sl.get(&quot;value&quot;) or r.get(&quot;title&quot;) or sl.get(&quot;href&quot;, &quot;&quot;).rstrip(&quot;/&quot;).split(&quot;/&quot;)[-1]
+        if not u:
+            u, _ = owner(r)
+        if u:
+            out[u] = ts(r)
+    return out
+
+
+followers = {}
+cdir = os.path.join(ROOT, C)
+for f in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
+    if f.startswith(&quot;followers_&quot;):
+        followers.update(userset(C + f))
+following = userset(C + &quot;following.json&quot;)
+unfollowed = userset(C + &quot;recently_unfollowed_profiles.json&quot;)
+requests = userset(C + &quot;recent_follow_requests.json&quot;)
+close = userset(C + &quot;close_friends.json&quot;)
+
+# ---- who unfollowed ME: compare with an older followers list
+TODAY = dt.date.today().isoformat()
+snap_old, OLD_LABEL = {}, &quot;&quot;
+if not OLD:
+    olds = sorted(p for p in glob.glob(os.path.join(OUT, &quot;followers_snapshot_*.csv&quot;)) if TODAY not in p)
+    OLD = olds[-1] if olds else &quot;&quot;
+if OLD and OLD.endswith(&quot;.csv&quot;) and os.path.exists(OLD):
+    for row in csv.reader(open(OLD, encoding=&quot;utf-8&quot;)):
+        if len(row) &gt;= 2 and row[1].isdigit():
+            snap_old[row[0]] = int(row[1])
+    OLD_LABEL = os.path.basename(OLD).replace(&quot;followers_snapshot_&quot;, &quot;&quot;).replace(&quot;.csv&quot;, &quot;&quot;)
+elif OLD and os.path.exists(OLD):
+    oroot = find_root(OLD)
+    if oroot:
+        for f in sorted(os.listdir(os.path.join(oroot, C))) if os.path.isdir(os.path.join(oroot, C)) else []:
+            if f.startswith(&quot;followers_&quot;):
+                for r in json.load(open(os.path.join(oroot, C, f), encoding=&quot;utf-8&quot;)):
+                    sl = (r.get(&quot;string_list_data&quot;) or [{}])[0]
+                    if sl.get(&quot;value&quot;):
+                        snap_old[sl[&quot;value&quot;]] = sl.get(&quot;timestamp&quot;, 0)
+        OLD_LABEL = &quot;older export&quot;
+HAS_OLD = bool(snap_old)
+new_start = min(followers.values() or [0])
+# only people whose follow date is inside the new export&#x27;s range can be judged (date-range exports)
+unfollowed_me = {u: t for u, t in snap_old.items() if u not in followers and t &gt;= new_start and u not in OWN}
+new_since = {u: t for u, t in followers.items() if u not in snap_old} if HAS_OLD else {}
+with open(os.path.join(OUT, f&quot;followers_snapshot_{TODAY}.csv&quot;), &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as fh:
+    csv.writer(fh).writerows(sorted(followers.items()))
+
+# ------------------------------------------------------------------ them -&gt; me (optional)
+liked_mine, ict = {}, collections.Counter()
+views = collections.defaultdict(list)
+if EXTRA and os.path.isdir(EXTRA):
+    p = os.path.join(EXTRA, &quot;who_likes_my_posts.csv&quot;)
+    if os.path.exists(p):
+        for row in csv.reader(open(p, encoding=&quot;utf-8&quot;)):
+            if len(row) &gt;= 2 and row[1].strip().isdigit():
+                liked_mine[row[0].strip()] = int(row[1])
+    for p in glob.glob(os.path.join(EXTRA, &quot;*_reel_likers.txt&quot;)) + glob.glob(os.path.join(EXTRA, &quot;*reel_likers*.txt&quot;)):
+        for l in open(p, encoding=&quot;utf-8&quot;):
+            if &quot;|&quot; in l:
+                for u in l.strip().split(&quot;|&quot;, 1)[1].split(&quot;,&quot;):
+                    if u:
+                        ict[u] += 1
+        break
+    for p in sorted(glob.glob(os.path.join(EXTRA, &quot;story_viewers_*.csv&quot;))):
+        for row in csv.reader(open(p, encoding=&quot;utf-8&quot;)):
+            if len(row) &gt;= 3 and row[0].strip().isdigit():
+                views[row[1].strip()].append((int(row[0]), row[2].strip() == &quot;1&quot;))
+for s in (liked_mine, ict, views):
+    for u in OWN:
+        s.pop(u, None)
+HAS_POSTS, HAS_ICT, HAS_VIEWS = bool(liked_mine), bool(ict), bool(views)
+HAS_THEM = HAS_POSTS or HAS_ICT or HAS_VIEWS
+NPOSTS = max(liked_mine.values() or [0])
+NREELS = max(ict.values() or [0])
+
+GIVE = (&quot;story&quot;, &quot;post&quot;, &quot;clike&quot;)
+given = {u: sum(cnt[k][u] for k in GIVE) for u in set().union(set(), *[set(cnt[k]) for k in cnt])}
+TOTAL_GIVEN = sum(given.values()) or 1
+W = dict(story=3, comment=3, poll=2, post=1, clike=1, viewed=0.25)
+
+
+def my_score(u):
+    return sum(W[k] * cnt[k][u] for k in W)
+
+
+def their_score(u):
+    return liked_mine.get(u, 0) * 2 + ict[u] * 2 + sum(2 + (pos &lt;= 12) + 3 * lk for pos, lk in views.get(u, []))
+
+
+def d(t):
+    return dt.datetime.fromtimestamp(t).strftime(&quot;%d %b %y&quot;) if t else &quot;&quot;
+
+
+def pct(a, b):
+    return f&quot;{100 * a / b:.1f}%&quot; if b else &quot;0%&quot;
+
+
+def rng(k):
+    s = span[k]
+    return f&quot;{d(min(s))} – {d(max(s))}&quot; if s else &quot;&quot;
+
+
+allts = [t for k in span for t in span[k]]
+PERIOD = f&quot;{d(min(allts))} – {d(max(allts))}&quot; if allts else &quot;&quot;
+
+everyone = (set(followers) | set(following) | set(given) | set(liked_mine) | set(ict) | set(views)) - OWN
+mutual = set(followers) &amp; set(following)
+fans = set(followers) - set(following)
+others = [u for u in everyone if u not in followers and u not in following
+          and (given.get(u, 0) &gt;= 5 or liked_mine.get(u) or ict[u] or views.get(u))]
+tot = {k: sum(cnt[k].values()) for k in W}
+top_given = sorted(given, key=lambda u: (-given[u], u))
+top10_share = sum(given[u] for u in top_given[:10])
+to_ff = sum(given.get(u, 0) for u in set(followers) | set(following))
+zero_from_me = sum(1 for u in followers if not given.get(u))
+liked_by_followers = sum(1 for u in followers if liked_mine.get(u) or ict[u] or views.get(u))
+
+
+def key(u):
+    return (-(my_score(u) + their_score(u)), -given.get(u, 0), u)
+
+
+# ------------------------------------------------------------------ html
+CSS = &quot;&quot;&quot;@page{size:A4 portrait;margin:8mm 7mm 10mm}
+*{box-sizing:border-box} body{margin:0;font-family:-apple-system,&#x27;Helvetica Neue&#x27;,&#x27;Noto Sans Malayalam&#x27;,&#x27;Nirmala UI&#x27;,&#x27;Manjari&#x27;,Arial,sans-serif;color:#111827;font-size:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hero{background:linear-gradient(110deg,#feda75,#fa7e1e 25%,#d62976 55%,#962fbf 80%,#4f5bd5);color:#fff;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-end}
+.hero h1{margin:0;font-size:25px;letter-spacing:-.3px} .hero p{margin:4px 0 0;font-size:10.5px;opacity:.95} .me{text-align:right;font-weight:700;font-size:14px}
+h3.sec{font-size:11px;margin:12px 0 5px;color:#374151;text-transform:uppercase;letter-spacing:.6px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.card{border:1px solid #e5e7eb;border-top:4px solid var(--c);border-radius:9px;padding:6px 8px;background:#fff}
+.card b{display:block;font-size:17px;color:var(--c)} .card span{display:block;font-weight:600;font-size:8.6px} .card i{display:block;color:#6b7280;font-style:normal;font-size:7.4px;margin-top:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px} .panel{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px}
+.panel h4{margin:0 0 6px;font-size:10.5px} .hb{display:flex;align-items:center;gap:6px;margin:3px 0} .hb .l{width:118px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .t{flex:1;height:9px;background:#f3f4f6;border-radius:5px;overflow:hidden} .hb .t i{display:block;height:100%;border-radius:5px} .hb .v{width:30px;text-align:right;font-weight:700}
+.legend{background:#f8fafc;border-left:4px solid #4f5bd5;border-radius:6px;padding:7px 10px;margin-top:10px;line-height:1.5;font-size:8px}
+.warn{background:#fff7ed;border-left:4px solid #fa7e1e;border-radius:6px;padding:7px 10px;margin-top:6px;line-height:1.5;font-size:8px}
+h2{font-size:16px;margin:0 0 3px;color:var(--c);border-bottom:3px solid var(--c);padding-bottom:3px} h2 small{color:#9ca3af;font-weight:400}
+.sn{color:#6b7280;margin-bottom:5px;font-size:8px} .pb{page-break-before:always}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed} thead{display:table-header-group} tr{page-break-inside:avoid}
+th{background:#111827;color:#fff;font-size:6.9px;padding:4px 2px;text-align:center;font-weight:700;line-height:1.15}
+tr.grp th{font-size:7px;padding:3px;background:#fff;color:#111827} tr.grp th.g1{background:#fde7f0;color:#9d174d;border-radius:6px 6px 0 0} tr.grp th.g2{background:#e0f2fe;color:#075985;border-radius:6px 6px 0 0}
+td{padding:2px 2px;border-bottom:1px solid #eef0f3;text-align:center;vertical-align:middle} tr:nth-child(even) td{background-color:#fafbfc}
+td.rk{color:#6b7280;font-weight:700} td.us{text-align:left;overflow:hidden} td.us b{color:#4c1d95;font-size:7.9px;word-break:break-all} .nm{color:#9ca3af;font-size:6.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.n{font-weight:700} td.z{color:#d1d5db} td.g b{color:#be185d} .bar{height:3px;border-radius:2px;background:linear-gradient(90deg,#fa7e1e,#d62976)} td.pc{font-weight:600;color:#6d28d9}
+td.th{background:#ffedd5!important;color:#9a3412} td.th2{background:#fce7f3!important;color:#9d174d} td.st{background:#dbeafe!important;color:#1e40af;font-size:7px}
+td.fl{text-align:left} .pill{display:inline-block;border-radius:10px;padding:1px 5px;font-weight:600;font-size:6.6px;margin:0 2px 1px 0;white-space:nowrap}
+.mut{background:#dcfce7;color:#166534} .you{background:#dbeafe;color:#1e40af} .them{background:#fef3c7;color:#92400e} .unf{background:#fee2e2;color:#991b1b} .cf{background:#ccfbf1;color:#115e59}
+.dt{color:#9ca3af;font-size:6.2px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px} .chip{border:1px solid #e5e7eb;border-radius:12px;padding:2px 7px;background:#f8fafc;font-size:7.6px} .chip i{color:#9ca3af;font-style:normal;margin-left:3px}
+.unfbox{border:2px solid #dc2626;border-radius:12px;padding:10px 12px;margin:6px 0 12px;background:#fff5f5}
+.unfbox h3{margin:0 0 4px;font-size:14px;color:#dc2626} .unfbox p{margin:0 0 6px;font-size:8.6px;line-height:1.5}
+table.ut{table-layout:auto} table.ut th{background:#dc2626;font-size:8px} table.ut td{font-size:9px;padding:3px} table.ut td.us b{font-size:10px;color:#111827}
+.chip{font-size:8.4px!important} .chip b{color:#111827}
+.foot{color:#9ca3af;font-size:7px;margin-top:8px;text-align:center}
+&quot;&quot;&quot;
+COLC = dict(story=&quot;#ff2d74&quot;, post=&quot;#ff7a00&quot;, clike=&quot;#f5b800&quot;, comment=&quot;#22b573&quot;, viewed=&quot;#1e90ff&quot;, poll=&quot;#8b5cf6&quot;)
+mx = {k: max([cnt[k][u] for u in everyone] + [1]) for k in W}
+mxg = max(list(given.values()) + [1])
+
+
+def build(BLUR):
+    def bu(u):
+        if not BLUR or len(u) &lt;= 2:
+            return e(u)
+        return e(u[0] + &quot;•&quot; * min(len(u) - 2, 6) + u[-1])
+
+    def card(val, label, sub, col):
+        return f&quot;&lt;div class=card style=&#x27;--c:{col}&#x27;&gt;&lt;b&gt;{val}&lt;/b&gt;&lt;span&gt;{label}&lt;/span&gt;&lt;i&gt;{sub}&lt;/i&gt;&lt;/div&gt;&quot;
+
+    def bars(items, col):
+        m = max([v for _, v in items] + [1])
+        return &quot;&quot;.join(f&quot;&lt;div class=hb&gt;&lt;span class=l&gt;@{bu(u)}&lt;/span&gt;&lt;span class=t&gt;&lt;i style=&#x27;width:{100*v/m:.0f}%;background:{col}&#x27;&gt;&lt;/i&gt;&lt;/span&gt;&quot;
+                       f&quot;&lt;span class=v&gt;{v:g}&lt;/span&gt;&lt;/div&gt;&quot; for u, v in items) or &quot;&lt;div class=sn&gt;—&lt;/div&gt;&quot;
+
+    def hc(k, u):
+        v = cnt[k][u]
+        if not v:
+            return &quot;&lt;td class=z&gt;·&lt;/td&gt;&quot;
+        return f&quot;&lt;td class=n style=&#x27;background:{COLC[k]}{int((0.10 + 0.5 * (v / mx[k]) ** 0.6) * 255):02x}&#x27;&gt;{v}&lt;/td&gt;&quot;
+
+    def follow_cell(u):
+        b = []
+        if u in unfollowed:
+            b.append(&quot;&lt;span class=&#x27;pill unf&#x27;&gt;🚫 unfollowed&lt;/span&gt;&quot;)
+        if u in followers and u in following:
+            b.append(&quot;&lt;span class=&#x27;pill mut&#x27;&gt;🤝 Mutual&lt;/span&gt;&quot;)
+        elif u in following:
+            b.append(&quot;&lt;span class=&#x27;pill you&#x27;&gt;➡️ I follow&lt;/span&gt;&quot;)
+        elif u in followers:
+            b.append(&quot;&lt;span class=&#x27;pill them&#x27;&gt;⬅️ Follows me&lt;/span&gt;&quot;)
+        if u in close:
+            b.append(&quot;&lt;span class=&#x27;pill cf&#x27;&gt;💚 CF&lt;/span&gt;&quot;)
+        sub = &quot;&quot; if BLUR else &quot; · &quot;.join(x for x in [f&quot;→me {d(followers[u])}&quot; if u in followers else &quot;&quot;,
+                                                     f&quot;me→ {d(following[u])}&quot; if u in following else &quot;&quot;] if x)
+        return &quot;&lt;td class=fl&gt;&quot; + &quot;&quot;.join(b) + (f&quot;&lt;div class=dt&gt;{sub}&lt;/div&gt;&quot; if sub else &quot;&quot;) + &quot;&lt;/td&gt;&quot;
+
+    them_cols = ([(&quot;posts&quot;, f&quot;എൻ്റെ posts ♥ (/{NPOSTS})&quot;, 42)] if HAS_POSTS else []) + \
+                ([(&quot;ict&quot;, f&quot;2nd account reels ♥ (/{NREELS})&quot;, 42)] if HAS_ICT else []) + \
+                ([(&quot;views&quot;, &quot;എൻ്റെ story&quot;, 48)] if HAS_VIEWS else [])
+    COLS = [(&quot;#&quot;, 22), (&quot;Username&quot;, 128), (&quot;Story ♥&quot;, 32), (&quot;Post ♥&quot;, 32), (&quot;Comm. ♥&quot;, 32), (&quot;Comments&quot;, 34),
+            (&quot;Reels seen&quot;, 34), (&quot;Polls&quot;, 30), (&quot;ഞാൻ ആകെ likes&quot;, 46), (&quot;% of my likes&quot;, 38)] + \
+           [(t, w) for _, t, w in them_cols] + [(&quot;Follow&quot;, 112)]
+    colg = &quot;&lt;colgroup&gt;&quot; + &quot;&quot;.join(f&quot;&lt;col style=&#x27;width:{w}px&#x27;&gt;&quot; for _, w in COLS) + &quot;&lt;/colgroup&gt;&quot;
+
+    def row(i, u):
+        g = given.get(u, 0)
+        nm = &quot;&quot; if BLUR else names.get(u, &quot;&quot;)
+        out = (f&quot;&lt;tr&gt;&lt;td class=rk&gt;{i}&lt;/td&gt;&lt;td class=us&gt;&lt;b&gt;@{bu(u)}&lt;/b&gt;{f&#x27;&lt;div class=nm&gt;{e(nm)}&lt;/div&gt;&#x27; if nm else &#x27;&#x27;}&lt;/td&gt;&quot;
+               + &quot;&quot;.join(hc(k, u) for k in (&quot;story&quot;, &quot;post&quot;, &quot;clike&quot;, &quot;comment&quot;, &quot;viewed&quot;, &quot;poll&quot;))
+               + f&quot;&lt;td class=g&gt;&lt;b&gt;{g or &#x27;·&#x27;}&lt;/b&gt;{f&#x27;&lt;div class=bar style=width:{100*g/mxg:.0f}%&gt;&lt;/div&gt;&#x27; if g else &#x27;&#x27;}&lt;/td&gt;&quot;
+               + f&quot;&lt;td class=pc&gt;{pct(g, TOTAL_GIVEN) if g else &#x27;·&#x27;}&lt;/td&gt;&quot;)
+        for k, _, _ in them_cols:
+            if k == &quot;posts&quot;:
+                out += f&quot;&lt;td class=&#x27;n th&#x27;&gt;{liked_mine[u]}&lt;/td&gt;&quot; if u in liked_mine else &quot;&lt;td class=z&gt;·&lt;/td&gt;&quot;
+            elif k == &quot;ict&quot;:
+                out += f&quot;&lt;td class=&#x27;n th2&#x27;&gt;{ict[u]}&lt;/td&gt;&quot; if ict[u] else &quot;&lt;td class=z&gt;·&lt;/td&gt;&quot;
+            else:
+                v = views.get(u, [])
+                out += f&quot;&lt;td class=&#x27;n st&#x27;&gt;{&#x27; &#x27;.join(f&#x27;#{p}&#x27; + (&#x27;❤️&#x27; if l else &#x27;&#x27;) for p, l in v)}&lt;/td&gt;&quot; if v else &quot;&lt;td class=z&gt;·&lt;/td&gt;&quot;
+        return out + follow_cell(u) + &quot;&lt;/tr&gt;&quot;
+
+    def table(title, note, users, col):
+        users = sorted(users, key=key)
+        head = &quot;&quot;.join(f&quot;&lt;th&gt;{t}&lt;/th&gt;&quot; for t, _ in COLS)
+        grp = &quot;&lt;th colspan=2&gt;&lt;/th&gt;&lt;th colspan=8 class=g1&gt;ഞാൻ → അവർ (Instagram export)&lt;/th&gt;&quot;
+        if them_cols:
+            grp += f&quot;&lt;th colspan={len(them_cols)} class=g2&gt;അവർ → ഞാൻ (collect ചെയ്തത്)&lt;/th&gt;&quot;
+        grp += &quot;&lt;th&gt;&lt;/th&gt;&quot;
+        body = &quot;&quot;.join(row(i, u) for i, u in enumerate(users, 1)) or f&quot;&lt;tr&gt;&lt;td colspan={len(COLS)} class=z&gt;—&lt;/td&gt;&lt;/tr&gt;&quot;
+        return (f&quot;&lt;h2 class=pb style=&#x27;--c:{col}&#x27;&gt;{title} &lt;small&gt;({len(users)})&lt;/small&gt;&lt;/h2&gt;&lt;div class=sn&gt;{note}&lt;/div&gt;&quot;
+                f&quot;&lt;table&gt;{colg}&lt;thead&gt;&lt;tr class=grp&gt;{grp}&lt;/tr&gt;&lt;tr&gt;{head}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{body}&lt;/tbody&gt;&lt;/table&gt;&quot;)
+
+    def chips(title, col, dct):
+        # follow / unfollow page always shows exact usernames + dates
+        items = sorted(dct.items(), key=lambda x: -x[1])
+        return (f&quot;&lt;h3 class=sec style=&#x27;color:{col}&#x27;&gt;{title} ({len(items)})&lt;/h3&gt;&lt;div class=chips&gt;&quot;
+                + (&quot;&quot;.join(f&quot;&lt;div class=chip&gt;&lt;b&gt;@{e(u)}&lt;/b&gt;&lt;i&gt;{d(t)}&lt;/i&gt;&lt;/div&gt;&quot; for u, t in items) or &quot;—&quot;)
+                + &quot;&lt;/div&gt;&quot;)
+
+    def unf_block():
+        if not HAS_OLD:
+            return (&quot;&lt;div class=unfbox&gt;&lt;h3&gt;🚪 എന്നെ follow ചെയ്തിട്ട് unfollow ചെയ്തവർ&lt;/h3&gt;&lt;p&gt;ഇതിന് &lt;b&gt;രണ്ട് export&lt;/b&gt; വേണം. &quot;
+                    &quot;Instagram “ആര് unfollow ചെയ്തു” എന്ന് file-ൽ തരില്ല — പഴയ followers list-ഉം പുതിയതും താരതമ്യം ചെയ്താണ് കണ്ടെത്തുന്നത്. &quot;
+                    f&quot;ഇന്നത്തെ followers list ({len(followers)} പേർ) save ചെയ്തിട്ടുണ്ട്; ഒരാഴ്ച കഴിഞ്ഞ് വീണ്ടും export എടുത്ത് run ചെയ്താൽ ഇവിടെ പേരുകൾ വരും.&lt;/p&gt;&lt;/div&gt;&quot;)
+        items = sorted(unfollowed_me.items(), key=lambda x: -x[1])
+        rows = &quot;&quot;.join(f&quot;&lt;tr&gt;&lt;td class=rk&gt;{i}&lt;/td&gt;&lt;td class=us&gt;&lt;b&gt;@{e(u)}&lt;/b&gt;&lt;/td&gt;&lt;td&gt;{d(t)}&lt;/td&gt;&quot;
+                       f&quot;&lt;td&gt;{&#x27;✅&#x27; if u in following else &#x27;—&#x27;}&lt;/td&gt;&lt;td&gt;{given.get(u, 0) or &#x27;·&#x27;}&lt;/td&gt;&lt;/tr&gt;&quot; for i, (u, t) in enumerate(items, 1))
+        return (f&quot;&lt;div class=unfbox&gt;&lt;h3&gt;🚪 എന്നെ follow ചെയ്തിട്ട് unfollow ചെയ്തവർ ({len(items)})&lt;/h3&gt;&quot;
+                f&quot;&lt;p&gt;{OLD_LABEL} followers list-ൽ ഉണ്ടായിരുന്നു, ഇപ്പോൾ ഇല്ല (unfollow ചെയ്തു / account delete / block).&lt;/p&gt;&quot;
+                + (f&quot;&lt;table class=ut&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;#&lt;/th&gt;&lt;th&gt;Username&lt;/th&gt;&lt;th&gt;Follow ചെയ്ത ദിവസം&lt;/th&gt;&lt;th&gt;ഞാൻ ഇപ്പോഴും follow?&lt;/th&gt;&lt;th&gt;ഞാൻ കൊടുത്ത likes&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;{rows}&lt;/tbody&gt;&lt;/table&gt;&quot;
+                   if items else &quot;&lt;p&gt;&lt;b&gt;ആരും unfollow ചെയ്തിട്ടില്ല 🎉&lt;/b&gt;&lt;/p&gt;&quot;) + &quot;&lt;/div&gt;&quot;)
+
+    cards1 = &quot;&quot;.join([
+        card(len(followers), &quot;Followers&quot;, &quot;export-ൻ്റെ date range-ൽ&quot;, &quot;#d62976&quot;),
+        card(len(following), &quot;ഞാൻ follow ചെയ്യുന്നത്&quot;, &quot;total&quot;, &quot;#4f5bd5&quot;),
+        card(len(mutual), &quot;Mutual&quot;, f&quot;{pct(len(mutual), len(followers))} followers-നെ ഞാനും follow&quot;, &quot;#16a34a&quot;),
+        card(len(fans), &quot;ഞാൻ തിരിച്ച് follow ഇല്ല&quot;, pct(len(fans), len(followers)) + &quot; of followers&quot;, &quot;#d97706&quot;),
+        (card(len(unfollowed_me), &quot;എന്നെ unfollow ചെയ്തവർ&quot;, f&quot;{OLD_LABEL} മുതൽ&quot;, &quot;#dc2626&quot;) if HAS_OLD else
+         card(len(unfollowed), &quot;ഞാൻ അടുത്തിടെ unfollow ചെയ്തു&quot;, &quot;എന്നെ unfollow ചെയ്തവർ: അടുത്ത export-ൽ&quot;, &quot;#dc2626&quot;)),
+        card(len(requests), &quot;Follow requests pending&quot;, &quot;ഞാൻ അയച്ചത്&quot;, &quot;#7c3aed&quot;),
+        card(len(close), &quot;Close friends&quot;, &quot;&quot;, &quot;#0891b2&quot;),
+        card(len((set(followers) | set(following)) - OWN) + len(others), &quot;ആകെ accounts&quot;, &quot;ഈ report-ലെ tables-ൽ&quot;, &quot;#334155&quot;),
+    ])
+    cards2 = &quot;&quot;.join([
+        card(f&quot;{tot[&#x27;story&#x27;]:,}&quot;, &quot;ഞാൻ കൊടുത്ത story likes&quot;, rng(&quot;story&quot;), &quot;#ff2d74&quot;),
+        card(f&quot;{tot[&#x27;post&#x27;]:,}&quot;, &quot;ഞാൻ കൊടുത്ത post likes&quot;, rng(&quot;post&quot;), &quot;#ff7a00&quot;),
+        card(f&quot;{tot[&#x27;clike&#x27;]:,}&quot;, &quot;ഞാൻ കൊടുത്ത comment likes&quot;, rng(&quot;clike&quot;), &quot;#f5b800&quot;),
+        card(f&quot;{tot[&#x27;comment&#x27;]:,}&quot;, &quot;ഞാൻ എഴുതിയ comments&quot;, rng(&quot;comment&quot;), &quot;#22b573&quot;),
+        card(pct(top10_share, TOTAL_GIVEN), &quot;Likes top 10 പേർക്ക്&quot;, f&quot;{top10_share:,} / {TOTAL_GIVEN:,}&quot;, &quot;#be185d&quot;),
+        card(pct(to_ff, TOTAL_GIVEN), &quot;Likes followers/following-ന്&quot;, &quot;ബാക്കി strangers/pages-ന്&quot;, &quot;#6d28d9&quot;),
+        card(pct(zero_from_me, len(followers)), &quot;Followers-ന് ഞാൻ 0 like&quot;, f&quot;{zero_from_me} പേർ&quot;, &quot;#64748b&quot;),
+        card(f&quot;{tot[&#x27;viewed&#x27;]:,}&quot;, &quot;ഞാൻ കണ്ട reels&quot;, rng(&quot;viewed&quot;) or &quot;കഴിഞ്ഞ ~4 ആഴ്ച&quot;, &quot;#1e90ff&quot;),
+    ])
+    sec3 = &quot;&quot;
+    if HAS_THEM:
+        c3 = []
+        if HAS_POSTS:
+            c3.append(card(len(liked_mine), &quot;എൻ്റെ posts like ചെയ്തവർ&quot;, f&quot;{NPOSTS} posts നോക്കി&quot;, &quot;#ff7a00&quot;))
+        if HAS_ICT:
+            c3.append(card(len(ict), &quot;2nd account reels like&quot;, f&quot;{NREELS} reels&quot;, &quot;#d62976&quot;))
+        if HAS_VIEWS:
+            c3.append(card(len(views), &quot;Story viewers (collected)&quot;, &quot;list-ൽ കിട്ടിയവർ&quot;, &quot;#1e90ff&quot;))
+            c3.append(card(sum(1 for v in views.values() if any(l for _, l in v)), &quot;Story ❤️ തന്നവർ&quot;, &quot;collected stories&quot;, &quot;#e11d48&quot;))
+        c3.append(card(pct(liked_by_followers, len(followers)), &quot;Followers എന്നെ like/view ചെയ്തു&quot;, f&quot;{liked_by_followers} പേർ&quot;, &quot;#0ea5e9&quot;))
+        sec3 = f&quot;&lt;h3 class=sec&gt;എനിക്ക് കിട്ടിയത് (collect ചെയ്തത്)&lt;/h3&gt;&lt;div class=cards&gt;{&#x27;&#x27;.join(c3)}&lt;/div&gt;&quot;
+        right = (&quot;👀 എന്നെ ഏറ്റവും കൂടുതൽ ശ്രദ്ധിക്കുന്ന 10 പേർ&quot;,
+                 sorted(((u, their_score(u)) for u in everyone if their_score(u)), key=lambda x: (-x[1], x[0]))[:10])
+    else:
+        right = (&quot;📖 ഞാൻ ഏറ്റവും കൂടുതൽ story like ചെയ്ത 10 പേർ&quot;,
+                 sorted(((u, cnt[&quot;story&quot;][u]) for u in cnt[&quot;story&quot;]), key=lambda x: (-x[1], x[0]))[:10])
+
+    legend = (&quot;&lt;b&gt;കോളങ്ങൾ:&lt;/b&gt; Story ♥ / Post ♥ / Comm. ♥ = ഞാൻ അവരുടെ story / post / comment like ചെയ്തത് · Comments = ഞാൻ അവരുടെ post-ൽ ഇട്ടത് · &quot;
+              &quot;Reels seen = ഞാൻ കണ്ട അവരുടെ reels (export-ൽ കഴിഞ്ഞ ~4 ആഴ്ച മാത്രം) · Polls = polls/sliders/questions · &quot;
+              f&quot;&lt;b&gt;% of my likes&lt;/b&gt; = ഞാൻ കൊടുത്ത ആകെ {TOTAL_GIVEN:,} likes-ൽ എത്ര ശതമാനം ഇവർക്ക്.&quot;)
+    if HAS_POSTS:
+        legend += f&quot; &lt;b&gt;എൻ്റെ posts ♥&lt;/b&gt; = അവർ എൻ്റെ {NPOSTS} posts-ൽ എത്രയെണ്ണം like ചെയ്തു.&quot;
+    if HAS_VIEWS:
+        legend += &quot; &lt;b&gt;എൻ്റെ story&lt;/b&gt; = story viewers list-ലെ സ്ഥാനം (#1 = ഏറ്റവും മുകളിൽ), ❤️ = like ചെയ്തു.&quot;
+    legend += &quot; Score (ക്രമം) = story like ×3 + comment ×3 + poll ×2 + post like ×1 + comment like ×1 + reel ×0.25&quot; + \
+              (&quot; + അവർ → ഞാൻ (post like ×2, story കണ്ടു 2–3, story ❤️ 3).&quot; if HAS_THEM else &quot;.&quot;)
+
+    t2 = (&quot;2 · ഞാൻ follow ചെയ്യുന്നവർ (followers list-ൽ ഇല്ലാത്തവർ)&quot;,
+          &quot;ഞാൻ follow ചെയ്യുന്ന, എന്നാൽ ഈ export-ലെ followers list-ൽ ഇല്ലാത്തവർ. (date range-ന് മുമ്പ് follow ചെയ്തവർ ആകാം.)&quot;)
+    return f&quot;&quot;&quot;&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=utf-8&gt;&lt;title&gt;Instagram Analyzer{&#x27; (blurred)&#x27; if BLUR else &#x27;&#x27;}&lt;/title&gt;&lt;style&gt;{CSS}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class=hero&gt;&lt;div&gt;&lt;h1&gt;Instagram Analyzer&lt;/h1&gt;&lt;p&gt;Followers · Following · ഞാൻ ആർക്ക് എത്ര like കൊടുത്തു{&#x27; · ആര് എന്നെ like ചെയ്തു / story കണ്ടു&#x27; if HAS_THEM else &#x27; · ആരുമായി ഞാൻ കൂടുതൽ interact ചെയ്യുന്നു&#x27;}&lt;/p&gt;&lt;/div&gt;
+&lt;div class=me&gt;@{e(ME)}&lt;br&gt;&lt;span style=&#x27;font-size:9.5px;font-weight:400&#x27;&gt;{PERIOD}&lt;br&gt;{dt.date.today():%d %B %Y}{&#x27; · BLURRED&#x27; if BLUR else &#x27;&#x27;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;h3 class=sec&gt;Followers &amp; following&lt;/h3&gt;&lt;div class=cards&gt;{cards1}&lt;/div&gt;
+&lt;h3 class=sec&gt;ഞാൻ കൊടുത്തത്&lt;/h3&gt;&lt;div class=cards&gt;{cards2}&lt;/div&gt;
+{sec3}
+&lt;div class=two&gt;
+&lt;div class=panel&gt;&lt;h4&gt;❤️ ഞാൻ ഏറ്റവും കൂടുതൽ like കൊടുത്ത 10 പേർ&lt;/h4&gt;{bars([(u, given[u]) for u in top_given[:10]], &#x27;linear-gradient(90deg,#fa7e1e,#d62976)&#x27;)}&lt;/div&gt;
+&lt;div class=panel&gt;&lt;h4&gt;{right[0]}&lt;/h4&gt;{bars(right[1], &#x27;linear-gradient(90deg,#38bdf8,#4f5bd5)&#x27;)}&lt;/div&gt;&lt;/div&gt;
+&lt;div class=legend&gt;{legend}&lt;/div&gt;
+&lt;div class=warn&gt;&lt;b&gt;സത്യം:&lt;/b&gt; Instagram export-ൽ ഉള്ളത് &lt;b&gt;ഞാൻ ചെയ്തത്&lt;/b&gt; മാത്രം (ഞാൻ → അവർ).{&#x27; “അവർ → ഞാൻ” കോളങ്ങൾ app-ലെ Likes lists-ഉം story viewers list-ഉം നോക്കി collect ചെയ്തതാണ്.&#x27; if HAS_THEM else &#x27;&#x27;}
+Profile ആര് visit ചെയ്തു / story ആര് വീണ്ടും കണ്ടു — Instagram ഇത് ആർക്കും തരില്ല. Followers list = export-ൻ്റെ date range-ൽ follow ചെയ്തവർ മാത്രം.&lt;/div&gt;
+{table(&#x27;1 · എൻ്റെ Followers — എല്ലാവരും&#x27;, &#x27;export-ൽ ഉള്ള എല്ലാ followers-ഉം. കൂടുതൽ interaction ഉള്ളവർ ആദ്യം.&#x27;, set(followers) - OWN, &#x27;#d62976&#x27;)}
+{table(t2[0], t2[1], set(following) - set(followers) - OWN, &#x27;#4f5bd5&#x27;)}
+{table(&#x27;3 · മറ്റുള്ളവർ (follow ബന്ധം ഇല്ല)&#x27;, &#x27;Follow ചെയ്യാത്ത എന്നാൽ ഞാൻ 5+ like കൊടുത്തവർ&#x27; + (&#x27;, അല്ലെങ്കിൽ എന്നെ like/view ചെയ്തവർ.&#x27; if HAS_THEM else &#x27;.&#x27;), others, &#x27;#0f766e&#x27;)}
+&lt;h2 class=pb style=&#x27;--c:#dc2626&#x27;&gt;4 · Follow / Unfollow activity&lt;/h2&gt;
+{unf_block()}
+{chips(&#x27;🆕 പുതിയ followers (കഴിഞ്ഞ export-ന് ശേഷം)&#x27;, &#x27;#16a34a&#x27;, new_since) if HAS_OLD else &#x27;&#x27;}
+{chips(&#x27;🚫 ഞാൻ അടുത്തിടെ unfollow ചെയ്തവർ&#x27;, &#x27;#dc2626&#x27;, unfollowed)}
+{chips(&#x27;⏳ ഞാൻ അയച്ച follow requests (pending)&#x27;, &#x27;#7c3aed&#x27;, requests)}
+{chips(&#x27;💚 Close friends&#x27;, &#x27;#0891b2&#x27;, close)}
+{chips(&#x27;🆕 എന്നെ follow ചെയ്ത ദിവസം (ഏറ്റവും പുതിയത് ആദ്യം)&#x27;, &#x27;#d62976&#x27;, followers)}
+&lt;div class=foot&gt;Instagram Analyzer · made from the official Instagram “Download your information” export&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;
+
+
+# ------------------------------------------------------------------ pdf
+def find_browser():
+    cands = [&quot;/Applications/Google Chrome.app/Contents/MacOS/Google Chrome&quot;,
+             &quot;/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge&quot;,
+             &quot;/Applications/Chromium.app/Contents/MacOS/Chromium&quot;,
+             r&quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;,
+             r&quot;C:\Program Files (x86)\Google\Chrome\Application\chrome.exe&quot;,
+             r&quot;C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe&quot;]
+    cands += [shutil.which(x) or &quot;&quot; for x in (&quot;google-chrome&quot;, &quot;google-chrome-stable&quot;, &quot;chromium&quot;, &quot;chromium-browser&quot;, &quot;chrome&quot;, &quot;msedge&quot;)]
+    return next((c for c in cands if c and os.path.exists(c)), None)
+
+
+def to_pdf(h, pdf):
+    b = find_browser()
+    if b:
+        for flag in (&quot;--headless=new&quot;, &quot;--headless&quot;):
+            subprocess.run([b, flag, &quot;--disable-gpu&quot;, &quot;--no-sandbox&quot;, &quot;--no-pdf-header-footer&quot;, f&quot;--print-to-pdf={pdf}&quot;,
+                            &quot;file://&quot; + os.path.abspath(h)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if os.path.exists(pdf) and os.path.getsize(pdf) &gt; 1000:
+                return &quot;chrome&quot;
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            br = p.chromium.launch()
+            pg = br.new_page()
+            pg.goto(&quot;file://&quot; + os.path.abspath(h))
+            pg.pdf(path=pdf, prefer_css_page_size=True, print_background=True)
+            br.close()
+        return &quot;playwright&quot;
+    except Exception:
+        pass
+    try:
+        import weasyprint
+        weasyprint.HTML(filename=h).write_pdf(pdf)
+        return &quot;weasyprint&quot;
+    except Exception:
+        return None
+
+
+made = []
+for BLUR, tag in [(False, &quot;&quot;), (True, &quot;_BLURRED&quot;)]:
+    h = os.path.join(OUT, f&quot;Instagram_Analyzer{tag}.html&quot;)
+    open(h, &quot;w&quot;, encoding=&quot;utf-8&quot;).write(build(BLUR))
+    pdf = os.path.join(OUT, f&quot;Instagram_Analyzer{tag}.pdf&quot;)
+    eng = to_pdf(h, pdf)
+    made.append(pdf if eng else h)
+
+with open(os.path.join(OUT, &quot;Instagram_Analyzer.csv&quot;), &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as fh:
+    w = csv.writer(fh)
+    w.writerow([&quot;username&quot;, &quot;name&quot;, &quot;story_likes&quot;, &quot;post_likes&quot;, &quot;comment_likes&quot;, &quot;comments&quot;, &quot;reels_seen&quot;, &quot;polls&quot;,
+                &quot;my_likes_total&quot;, &quot;pct_of_my_likes&quot;, &quot;liked_my_posts&quot;, &quot;liked_2nd_account_reels&quot;, &quot;story_views&quot;,
+                &quot;follows_me_since&quot;, &quot;i_follow_since&quot;, &quot;unfollowed&quot;, &quot;close_friend&quot;])
+    for u in sorted(everyone, key=key):
+        if not (u in followers or u in following or u in others):
+            continue
+        w.writerow([u, names.get(u, &quot;&quot;), *(cnt[k][u] for k in (&quot;story&quot;, &quot;post&quot;, &quot;clike&quot;, &quot;comment&quot;, &quot;viewed&quot;, &quot;poll&quot;)),
+                    given.get(u, 0), pct(given.get(u, 0), TOTAL_GIVEN), liked_mine.get(u, 0), ict[u],
+                    &quot; &quot;.join(f&quot;#{p}{&#x27;L&#x27; if l else &#x27;&#x27;}&quot; for p, l in views.get(u, [])), d(followers.get(u, 0)),
+                    d(following.get(u, 0)), u in unfollowed, u in close])
+
+print(&quot;Instagram Analyzer —&quot;, &quot;@&quot; + ME, PERIOD)
+print(f&quot;followers {len(followers)} | following {len(following)} | mutual {len(mutual)} | others {len(others)}&quot;)
+print(f&quot;likes given {TOTAL_GIVEN:,} (story {tot[&#x27;story&#x27;]:,}, post {tot[&#x27;post&#x27;]:,}, comment {tot[&#x27;clike&#x27;]:,}) | comments {tot[&#x27;comment&#x27;]:,}&quot;)
+print(f&quot;unfollowed me: {len(unfollowed_me)} (compared with {OLD_LABEL})&quot; if HAS_OLD else &quot;unfollowed me: needs an older export (--old) — snapshot saved for next time&quot;)
+print(&quot;top 5:&quot;, &quot;, &quot;.join(f&quot;{u} ({given[u]})&quot; for u in top_given[:5]))
+for m in made:
+    print(&quot;made:&quot;, m)
+if any(m.endswith(&quot;.html&quot;) for m in made):
+    print(&quot;No PDF engine here: open the .html file in Chrome → Print → Save as PDF (A4, Background graphics ON).&quot;)
+```
+</pre>
+        </div>
+      </div></li>
+      <li class="step s4"><div class="num">4</div><div>
+        <h3>Download your report</h3>
+        <p><b>Instagram_Analyzer.pdf</b> has real usernames, just for you. <b>Instagram_Analyzer_BLURRED.pdf</b> hides names, so that is the one to post.</p>
+        <p>If you only get an .html file, or Malayalam letters show as boxes: open the .html in Chrome → Print → Save as PDF (A4, Background graphics on).</p>
+      </div></li>
+      <li class="step s5"><div class="num">5</div><div>
+        <h3>Want to see who unfollowed you?</h3>
+        <p>Instagram never lists that directly. Keep today's ZIP, export again in 1–2 weeks with the same date range (only <b>Followers and following</b> is enough), then attach <b>both ZIPs</b> with the same prompt. Anyone in the old list but not in the new one shows up on the last page.</p>
+      </div></li>
+    </ol>
+    <div class="warnbox"><b>Good to know:</b> the export only has what <b>you</b> did (who you liked, whose stories you watched, who you follow). No app or file can show who visited your profile or rewatched your story. Your ZIP holds private data, so only attach it to a tool you trust.</div>
+  </div>
+</main>
+<footer class="band foot"><p>Made by <b>@benad__ict</b> · Instagram Analyzer</p></footer>
+<script>
+{
+  const text = document.getElementById('prompt').textContent;
+  const copy = async (btn, label) => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('prompt'));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    btn.textContent = ok ? 'Copied ✓' : 'Selected: press Copy';
+    btn.classList.add('done');
+    setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 2200);
+  };
+  document.getElementById('copyTop').addEventListener('click', e => copy(e.currentTarget, 'Copy the prompt'));
+  document.getElementById('copyBox').addEventListener('click', e => copy(e.currentTarget, 'Copy'));
+}
+</script>
+</body>
+</html>
